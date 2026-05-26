@@ -1,0 +1,28 @@
+def main():
+    while True:
+        print("\n--- Note-Taking App ---")
+        print("1. Add a Note")
+        print("2. View All Notes")
+        print("3. Exit")
+        
+        choice = input("Choose an option: ")
+        
+        if choice == '1':
+            note = input("Enter your note: ")
+            with open("notes.txt", "a") as f:
+                f.write(note + "\n")
+            print("Note saved!")
+        elif choice == '2':
+            try:
+                with open("notes.txt", "r") as f:
+                    print("\nYour Notes:")
+                    print(f.read())
+            except FileNotFoundError:
+                print("No notes found yet.")
+        elif choice == '3':
+            break
+        else:
+            print("Invalid choice, try again.")
+
+if __name__ == "__main__":
+    main()
