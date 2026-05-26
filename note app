@@ -1,28 +1,84 @@
+from pathlib import Path
+
+
+NOTES_FILE = Path("notes.txt")
+
+
+def load_notes():
+    if not NOTES_FILE.exists():
+        return []
+
+    with NOTES_FILE.open("r", encoding="utf-8") as file:
+        return [line.rstrip("\n") for line in file if line.strip()]
+
+
+def save_note(note):
+    with NOTES_FILE.open("a", encoding="utf-8") as file:
+        file.write(note + "\n")
+
+
+def search_notes(keywords):
+    notes = load_notes()
+    normalized_keywords = [keyword.lower() for keyword in keywords if keyword]
+
+    if not normalized_keywords:
+        return []
+
+    matches = []
+    for note in notes:
+        note_lower = note.lower()
+        if all(keyword in note_lower for keyword in normalized_keywords):
+            matches.append(note)
+
+    return matches
+
+
 def main():
     while True:
         print("\n--- Note-Taking App ---")
         print("1. Add a Note")
         print("2. View All Notes")
-        print("3. Exit")
-        
+        print("3. Search Notes")
+        print("4. Exit")
+
         choice = input("Choose an option: ")
-        
-        if choice == '1':
-            note = input("Enter your note: ")
-            with open("notes.txt", "a") as f:
-                f.write(note + "\n")
-            print("Note saved!")
-        elif choice == '2':
-            try:
-                with open("notes.txt", "r") as f:
-                    print("\nYour Notes:")
-                    print(f.read())
-            except FileNotFoundError:
+
+        if choice == "1":
+            note = input("Enter your note: ").strip()
+            if note:
+                save_note(note)
+                print("Note saved!")
+            else:
+                print("Note cannot be empty.")
+
+        elif choice == "2":
+            notes = load_notes()
+            if not notes:
                 print("No notes found yet.")
-        elif choice == '3':
+                continue
+
+            print("\nYour Notes:")
+            for index, note in enumerate(notes, start=1):
+                print(f"{index}. {note}")
+
+        elif choice == "3":
+            keywords = input("Enter keywords to search (separated by spaces): ").strip().split()
+            matches = search_notes(keywords)
+
+            if not matches:
+                print("No matching notes found.")
+                continue
+
+            print("\nMatching Notes:")
+            for index, note in enumerate(matches, start=1):
+                print(f"{index}. {note}")
+
+        elif choice == "4":
             break
+
         else:
             print("Invalid choice, try again.")
+
 
 if __name__ == "__main__":
     main()
